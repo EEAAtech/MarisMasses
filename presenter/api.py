@@ -348,10 +348,22 @@ async def get_slide():
 
     folder = item["folder"]
 
-    hymn = hymn_repository.load(
-        filename,
-        folder
-    )
+    try:
+
+        hymn = hymn_repository.load(
+            filename,
+            folder
+        )
+
+    except FileNotFoundError:
+
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Hymn not found: "
+                f"{folder}/{filename}"
+            )
+        )
 
     if hymn.slide_count() == 0:
 

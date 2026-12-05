@@ -23,8 +23,30 @@ let currentSlideIndex = -1;
 
 async function refreshController() {
 
-    const slide =
-        await getCurrentSlide();
+    let slide;
+
+    try {
+
+        slide =
+            await getCurrentSlide();
+
+        if (!slide || !Array.isArray(slide.slides)) {
+
+            throw new Error(
+                "Invalid slide response from server"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error("Failed to load current slide:", error);
+
+        return;
+
+    }
 
     document
         .getElementById("title")
@@ -265,28 +287,41 @@ document
     .onclick =
     async () => {
 
-        const slide =
-            await getCurrentSlide();
+        try {
 
-        if (!slide.holding) {
+            const slide =
+                await getCurrentSlide();
 
-            // First press:
-            // Show the holding screen.
-            await showHolding();
+            if (slide.holding) {
+
+                // Second press:
+                // The holding screen for the next hymn is being
+                // displayed, so reveal its first slide of lyrics.
+                await hideHolding();
+
+            }
+            else {
+
+                // First press:
+                // Advance to the next hymn and show the holding
+                // screen. The controller displays the next hymn's
+                // title and lyrics buttons while the client shows
+                // the holding image.
+                await nextItem();
+
+                await showHolding();
+
+            }
+
+            await refreshController();
 
         }
-        else {
 
-            // Second press:
-            // Advance to the next hymn.
-            await nextItem();
+        catch (error) {
 
-            // Return to verse 1.
-            await hideHolding();
+            console.error("Failed to advance to next hymn:", error);
 
         }
-
-        await refreshController();
 
     };
 
@@ -357,6 +392,71 @@ window.addEventListener("resize", resizeClientPane);
 resizeClientPane();
 
 
+const MONTHS = [
+
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+
+];
+
+/*
+ * Pad a number to two digits with a leading zero.
+ */
+function pad2(value) {
+
+    return String(value).padStart(2, "0");
+
+}
+
+/*
+ * Format a Mass date and time as DD MMM YY HH:mm.
+ *
+ * The date and time come from the downloaded package. If they are
+ * not available, fall back to the date and time embedded in the
+ * package file name (seqYYYY-MM-DD_HHHH.json).
+ */
+function formatPackageDateTime(massDate, massTime, packageName) {
+
+    let dateTime = null;
+
+    if (massDate && massTime) {
+
+        dateTime = new Date(`${massDate}T${massTime}`);
+
+    }
+    else if (packageName) {
+
+        const match =
+            packageName.match(
+                /^seq(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})\.json$/
+            );
+
+        if (match) {
+
+            dateTime = new Date(
+                `${match[1]}T${match[2]}:${match[3]}`
+            );
+
+        }
+
+    }
+
+    if (!dateTime || Number.isNaN(dateTime.getTime())) {
+
+        return "";
+
+    }
+
+    return (
+        pad2(dateTime.getDate()) + " " +
+        MONTHS[dateTime.getMonth()] + " " +
+        String(dateTime.getFullYear()).slice(-2) + " " +
+        pad2(dateTime.getHours()) + ":" +
+        pad2(dateTime.getMinutes())
+    );
+
+}
+
 async function downloadPackage() {
 
     const button =
@@ -410,6 +510,17 @@ async function downloadPackage() {
             );
 
         }
+
+        const packageDateTime =
+            formatPackageDateTime(
+                data.massDate,
+                data.massTime,
+                data.package
+            );
+
+        document
+            .getElementById("packageDateTime")
+            .textContent = packageDateTime;
 
         alert(
             `Downloaded ${data.package}`
