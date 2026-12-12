@@ -1,0 +1,51 @@
+{
+    "massDate": "2026-12-05",
+    "massTime": "18:30",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "e.18_jesus,_come.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "kyrie_elison_lord_have_mercy.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "a.061_alleluia.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "b.23_lord._accept_this_bread_and_wine.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "holy_heaven_heaven_and_earth_are.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "proc_we_proclaim.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "lamb_of_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "d.050_all_you_who_hunger.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "e.27_like_a_sea_without_ashore.md"
+        }
+    ]
+}
