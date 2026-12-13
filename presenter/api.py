@@ -1,6 +1,9 @@
+import asyncio
 import base64
 import json
 import re
+import shutil
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -535,40 +538,207 @@ async def hide_holding():
 
     return state_manager.state.to_dict()
 
+
+
+
+
+
+
+
+
+
+
+# Assumed to exist already in your project (adjust names to match yours):
+#   router, state_manager, event_manager, github_get,
+#   GITHUB_PACKAGE_PATH, SEQUENCE_FILENAME_PATTERN, PACKAGE_DIR, STATIC_DIR,
+#   GITHUB_TOKEN, GITHUB_API_BASE, GITHUB_BRANCH
+# These three must be IMPORTED from the same place github_put gets them,
+# not redefined in this file.
+
+
+# Reusable scratch folder. Wiped at the start and end of every run.
+TEMP_DIR = Path(tempfile.gettempdir()) / "mass_package_download"
+
+HYMN_FILENAME_PATTERN = re.compile(r"^hymn_.*\.json$")
+
+# Stops two overlapping /download calls from sharing the temp folder
+# or committing at the same time.
+_download_lock = asyncio.Lock()
+
+
+# ----------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------
+
+def _api_headers() -> dict:
+    # IMPORTANT: this must send the SAME credentials your existing
+    # github_get / github_put use. If those build their headers differently
+    # (different variable, "token" prefix, loaded later from .env, ...),
+    # copy that here.
+    if not GITHUB_TOKEN:
+        raise HTTPException(
+            status_code=500,
+            detail="MASSCAST_GITHUB_TOKEN is not configured on the Pi.",
+        )
+    # Same scheme as github_put.
+    return {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Content-Type": "application/json",
+    }
+
+
+async def _git(client: httpx.AsyncClient, method: str, endpoint: str, body=None):
+    """One call to the GitHub Git Data API for the configured repo."""
+    # GITHUB_API_BASE is the same repo URL github_put uses
+    # (https://api.github.com/repos/<owner>/<repo>).
+    url = f"{GITHUB_API_BASE}{endpoint}"
+    response = await client.request(
+        method, url, headers=_api_headers(), json=body
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def _blob_entry(path: str, sha: str | None) -> dict:
+    """
+    A tree entry.
+      sha = existing blob sha -> file exists at `path` (copy / move target)
+      sha = None              -> file at `path` is deleted
+    """
+    return {"path": path, "mode": "100644", "type": "blob", "sha": sha}
+
+
+def _image_name_for(sequence_name: str) -> str:
+    return sequence_name.replace(".json", ".jpg").replace("seq", "holding")
+
+
+async def _fetch_to_file(client, semaphore, url, sha: str, dest: Path):
+    """
+    Download one file into the temp folder.
+
+    First choice is the raw download_url (not a REST API call). If that
+    fails (e.g. raw.githubusercontent.com 404s on names containing
+    characters like a comma, which GitHub returns as %2C), fall back to
+    the Git blob API using the file's sha. The sha does not depend on the
+    filename, so special characters can't break it. That costs 1 REST
+    call, but only for the files that need it.
+    """
+    async with semaphore:
+        try:
+            if not url:
+                raise httpx.HTTPError("no download_url")
+            # No auth header here, same as your original image download.
+            response = await client.get(url)
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            print(f"Raw download failed for {dest.name} ({exc}); using blob API")
+            blob_url = f"{GITHUB_API_BASE}/git/blobs/{sha}"
+            headers = {
+                **_api_headers(),
+                "Accept": "application/vnd.github.raw+json",
+            }
+            response = await client.get(blob_url, headers=headers)
+            response.raise_for_status()
+
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(response.content)
+
+
+async def _commit_tree_entries(client, entries: list, message: str) -> bool:
+    """
+    Push every entry in ONE commit using 5 API calls:
+      1. get branch ref
+      2. get head commit (to find its tree)
+      3. create tree
+      4. create commit
+      5. update branch ref
+    Returns False (and makes no commit) if the tree ends up unchanged.
+    """
+    ref = await _git(client, "GET", f"/git/ref/heads/{GITHUB_BRANCH}")
+    head_sha = ref["object"]["sha"]
+
+    head_commit = await _git(client, "GET", f"/git/commits/{head_sha}")
+    base_tree_sha = head_commit["tree"]["sha"]
+
+    new_tree = await _git(
+        client,
+        "POST",
+        "/git/trees",
+        {"base_tree": base_tree_sha, "tree": entries},
+    )
+
+    # Nothing actually changed (e.g. hymns already archived with the same
+    # content and nothing expired), so skip the commit.
+    if new_tree["sha"] == base_tree_sha:
+        return False
+
+    commit = await _git(
+        client,
+        "POST",
+        "/git/commits",
+        {
+            "message": message,
+            "tree": new_tree["sha"],
+            "parents": [head_sha],
+        },
+    )
+
+    await _git(
+        client,
+        "PATCH",
+        f"/git/refs/heads/{GITHUB_BRANCH}",
+        {"sha": commit["sha"]},
+    )
+
+    return True
+
+
+# ----------------------------------------------------------------------
+# Endpoint
+# ----------------------------------------------------------------------
+
 @router.post("/download")
 async def download_package():
+    async with _download_lock:
+        try:
+            return await _download_package()
+        finally:
+            shutil.rmtree(TEMP_DIR, ignore_errors=True)
+
+
+async def _download_package():
 
     #
-    # 1. Get the current Pi time.
+    # 1. Get the current Pi time and reset the temp folder.
     #
     now = datetime.now()
 
+    shutil.rmtree(TEMP_DIR, ignore_errors=True)
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
     #
-    # 2. Ask GitHub for the package directory.
+    # 2. Ask GitHub for the package directory (1 API call).
+    #    The listing contains name, path, blob sha and download_url
+    #    for every file, which is everything we need.
     #
-    package_files = await github_get(
-        GITHUB_PACKAGE_PATH
-    )
+    package_files = await github_get(GITHUB_PACKAGE_PATH)
+
+    files_by_name = {f.get("name", ""): f for f in package_files}
 
     sequence_files = []
 
     for file in package_files:
 
         name = file.get("name", "")
-
-        match = SEQUENCE_FILENAME_PATTERN.match(
-            name
-        )
+        match = SEQUENCE_FILENAME_PATTERN.match(name)
 
         if not match:
             continue
 
-        date_part = match.group(1)
-        time_part = match.group(2)
-
         mass_datetime = datetime.strptime(
-            f"{date_part}_{time_part}",
-            "%Y-%m-%d_%H%M"
+            f"{match.group(1)}_{match.group(2)}",
+            "%Y-%m-%d_%H%M",
         )
 
         sequence_files.append(
@@ -576,292 +746,208 @@ async def download_package():
                 "name": name,
                 "path": file["path"],
                 "sha": file["sha"],
-                "datetime": mass_datetime
+                "download_url": file.get("download_url"),
+                "datetime": mass_datetime,
             }
         )
 
-    #
-    # 3. Find expired packages.
-    #
-    expired = [
+    expired = [i for i in sequence_files if i["datetime"] < now]
+    future = [i for i in sequence_files if i["datetime"] >= now]
 
-        item
-
-        for item in sequence_files
-
-        if item["datetime"] < now
-
-    ]
+    selected = min(future, key=lambda i: i["datetime"]) if future else None
 
     #
-    # 4. Move expired packages into Archive.
+    # 3. Everything that will go into the single commit.
+    #
+    tree_entries = []
+
+    #
+    # 4. Expired packages: move JSON into Archive, delete the image.
+    #    Existing blobs are re-used by sha, so no content is downloaded
+    #    or uploaded. Images are NOT added to Archive.
     #
     for item in expired:
 
-        # Archive JSON file
-        archive_path = (
-            f"{GITHUB_PACKAGE_PATH}/Archive/"
-            f"{item['name']}"
-        )
-
-        file_data = await github_get(
-            item["path"]
-        )
-
-        content = base64.b64decode(
-            file_data["content"]
-                .replace("\n", "")
-        ).decode("utf-8")
-
-        await github_put(
-            archive_path,
-            content,
-            f"Archive expired package {item['name']}"
-        )
-
-        await github_delete(
-            item["path"],
-            item["sha"],
-            f"Archive expired package {item['name']}"
-        )
-
-        # Archive corresponding image file if it exists
-        image_name = item['name'].replace('.json', '.jpg').replace('seq', 'holding')
-        image_file = next((f for f in package_files if f.get("name") == image_name), None)
-        
-        if image_file:
-            await github_delete(
-                image_file["path"],
-                image_file["sha"],
-                f"Archive expired package image {image_name}"
+        tree_entries.append(
+            _blob_entry(
+                f"{GITHUB_PACKAGE_PATH}/Archive/{item['name']}",
+                item["sha"],
             )
+        )
+        tree_entries.append(_blob_entry(item["path"], None))
+
+        image_file = files_by_name.get(_image_name_for(item["name"]))
+
+        if image_file:
+            tree_entries.append(_blob_entry(image_file["path"], None))
 
     #
-    # 5. Keep only packages that are still in the future.
+    # 5. Local work (only if there is a future package to install).
     #
-    future = [
-
-        item
-
-        for item in sequence_files
-
-        if item["datetime"] >= now
-
+    hymn_files = [
+        f for f in package_files
+        if HYMN_FILENAME_PATTERN.match(f.get("name", ""))
     ]
 
-    if not future:
+    if selected:
 
-        raise HTTPException(
+        # ---- 5a. Pull everything into the temp folder ----------------
+        selected_image_name = _image_name_for(selected["name"])
+        selected_image_file = files_by_name.get(selected_image_name)
 
-            status_code=404,
+        semaphore = asyncio.Semaphore(10)
 
-            detail=(
-                "No future Mass package is "
-                "available on GitHub."
+        # (download_url, blob sha, destination)
+        downloads = [
+            (
+                selected["download_url"],
+                selected["sha"],
+                TEMP_DIR / selected["name"],
+            )
+        ]
+
+        if selected_image_file:
+            downloads.append(
+                (
+                    selected_image_file.get("download_url"),
+                    selected_image_file["sha"],
+                    TEMP_DIR / selected_image_name,
+                )
             )
 
+        for hymn_file in hymn_files:
+            downloads.append(
+                (
+                    hymn_file.get("download_url"),
+                    hymn_file["sha"],
+                    TEMP_DIR / "hymns" / hymn_file["name"],
+                )
+            )
+
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                await asyncio.gather(
+                    *[
+                        _fetch_to_file(client, semaphore, url, sha, dest)
+                        for url, sha, dest in downloads
+                    ]
+                )
+        except httpx.HTTPError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Failed to download files from GitHub: {exc}",
+            )
+
+        # ---- 5b. Selected package ------------------------------------
+        package = json.loads(
+            (TEMP_DIR / selected["name"]).read_text(encoding="utf-8")
         )
 
-    #
-    # 6. Select the nearest future Mass.
-    #
-    selected = min(
+        state_manager.set_current_sequence(selected["name"])
+        print(
+            f"Selected package {selected['name']} after download: "
+            f"{state_manager.get_current_sequence()}"
+        )
 
-        future,
+        # ---- 5c. Selected image -> static/images ---------------------
+        temp_image = TEMP_DIR / selected_image_name
 
-        key=lambda item:
-            item["datetime"]
-
-    )
-
-    #
-    # 7. Download the selected JSON (and corresponding image).
-    #
-    package_data = await github_get(
-        selected["path"]
-    )
-
-    package_json = base64.b64decode(
-
-        package_data["content"]
-            .replace("\n", "")
-
-    ).decode("utf-8")
-
-    package = json.loads(package_json)
-    state_manager.set_current_sequence(selected["name"])
-    print(f"Selected package {selected['name']} after download: {state_manager.get_current_sequence()}")
-
-    # Check for corresponding sequence .jpg and download it
-    selected_image_name = selected["name"].replace('.json', '.jpg').replace('seq', 'holding')
-    selected_image_file = next((f for f in package_files if f.get("name") == selected_image_name), None)
-
-    if selected_image_file:
-        download_url = selected_image_file.get("download_url")
-        
-        if download_url:
-            # Fetch the raw binary data directly
-            async with httpx.AsyncClient() as client:            
-                response = await client.get(download_url)
-                response.raise_for_status()
-                image_bytes = response.content
-            
+        if temp_image.exists():
             image_dir = STATIC_DIR / "images"
             image_dir.mkdir(parents=True, exist_ok=True)
-            
-            (image_dir / selected_image_name).write_bytes(image_bytes)
-            print(f"Successfully downloaded {selected_image_name}")
+            shutil.copy2(temp_image, image_dir / selected_image_name)
+            print(f"Successfully installed {selected_image_name}")
 
-    
-    #
-    # 8. Install hymn files from the package folder.
-    #
-    # Hymn files are named "hymn_[Folder]_[hymn name].json" and live
-    # in the package folder on GitHub. Each one is turned into a
-    # markdown file in package/items/OtherHymns, the local copy is
-    # removed, and the original file on GitHub is moved to the
-    # Hymn_Archive subfolder (versioned if it already exists there).
-    #
-    HYMN_FILENAME_PATTERN = re.compile(
-        r"^hymn_.*\.json$"
-    )
+        # ---- 5d. Hymns -> markdown files, and queue GitHub archive ---
+        for hymn_file in hymn_files:
 
-    hymn_files = [
+            hymn_name = hymn_file["name"]
 
-        file
+            hymn = json.loads(
+                (TEMP_DIR / "hymns" / hymn_name).read_text(encoding="utf-8")
+            )
 
-        for file in package_files
+            lyrics = hymn.get("lyrics")
+            folder = hymn.get("folder")
 
-        if HYMN_FILENAME_PATTERN.match(
-            file.get("name", "")
+            if lyrics is None or not folder:
+                continue
+
+            lyrics = lyrics.replace("\\n", "\n")
+
+            md_filename = hymn.get("file") or (
+                hymn_name.removeprefix("hymn_")
+                .removeprefix(folder + "_")
+                .removesuffix(".json")
+                + ".md"
+            )
+
+            md_path = PACKAGE_DIR / "items" / folder / md_filename
+            md_path.parent.mkdir(parents=True, exist_ok=True)
+            md_path.write_text(lyrics, encoding="utf-8")
+
+            # Copy into Hymn_Archive. Re-using the blob sha means no upload,
+            # and an existing archived file with the same name is simply
+            # overwritten (no versioning).
+            tree_entries.append(
+                _blob_entry(
+                    f"{GITHUB_PACKAGE_PATH}/Hymn_Archive/{hymn_name}",
+                    hymn_file["sha"],
+                )
+            )
+
+            # Uncomment when published to the main server, to MOVE the
+            # hymn instead of copying it:
+            # tree_entries.append(_blob_entry(hymn_file["path"], None))
+
+        # ---- 5e. Install sequence.json -------------------------------
+        (PACKAGE_DIR / "sequence.json").write_text(
+            json.dumps(package, indent=4, ensure_ascii=False),
+            encoding="utf-8",
         )
 
-    ]
+        # ---- 5f. Reset presentation state ----------------------------
+        state_manager.state.currentItemIndex = 0
+        state_manager.state.currentSlideIndex = 0
+        state_manager.state.holdingScreen = True
 
-    for hymn_file in hymn_files:
-
-        hymn_name = hymn_file["name"]
-
-        # Download the hymn JSON and keep a local copy while it is
-        # being processed.
-        hymn_data = await github_get(hymn_file["path"])
-
-        hymn_content = base64.b64decode(
-            hymn_data["content"].replace("\\n", "")
-        ).decode("utf-8")
-
-        hymn = json.loads(hymn_content)
-
-        lyrics = hymn.get("lyrics")
-        folder = hymn.get("folder")
-
-        if lyrics is None:
-
-            continue
-
-        # Convert literal "\n" sequences into real newlines so the
-        # lyrics are stored in the markdown file on multiple lines.
-        lyrics = lyrics.replace("\\n", "\n")
-
-        md_filename = hymn.get("file") or (
-            hymn_name.removeprefix("hymn_").removeprefix(folder + "_").removesuffix(".json")
-            + ".md"
-        )
-
-        md_path = (
-            PACKAGE_DIR /
-            "items" /
-            folder /
-            md_filename
-        )
-
-        md_path.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        md_path.write_text(
-            lyrics,
-            encoding="utf-8"
-        )
-
-        #
-        # Move the hymn json file on GitHub to the Hymn_Archive
-        # subfolder. If a file with the same name is already
-        # archived, save this as a new version.
-        #
-        archive_dir = f"{GITHUB_PACKAGE_PATH}/Hymn_Archive"
-        archive_stem = Path(hymn_name).stem
-        archive_suffix = Path(hymn_name).suffix
-        archive_name = hymn_name
-        version = 2
-
-        while await github_file_exists(
-            f"{archive_dir}/{archive_name}"
-        ):
-
-            archive_name = f"{archive_stem}_v{version}{archive_suffix}"
-            version += 1
-
-        await github_put(
-            f"{archive_dir}/{archive_name}",
-            hymn_content,
-            f"Archive hymn file {hymn_name}",
-        )
-
-        await github_delete(
-            hymn_file["path"],
-            hymn_file["sha"],
-            f"Archive hymn file {hymn_name}",
-        )
-
-
- 
+        await event_manager.broadcast()
 
     #
-    # 9. Install sequence.json locally.
+    # 6. ONE commit for all GitHub changes.
+    #    A failure here must not undo the local install above, so it is
+    #    reported rather than raised. Next run will simply retry.
     #
-    sequence_path = (
-        PACKAGE_DIR / "sequence.json"
-    )
+    committed = False
+    commit_error = None
 
-    sequence_path.write_text(
-
-        json.dumps(
-            package,
-            indent=4,
-            ensure_ascii=False
-        ),
-
-        encoding="utf-8"
-
-    )
+    if tree_entries:
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                committed = await _commit_tree_entries(
+                    client,
+                    tree_entries,
+                    f"Mass package sync {now:%Y-%m-%d %H:%M}",
+                )
+        except httpx.HTTPError as exc:
+            commit_error = str(exc)
+            print(f"GitHub commit failed: {commit_error}")
 
     #
-    # 11. Reset presentation state.
+    # 7. Respond.
     #
-    state_manager.state.currentItemIndex = 0
-    state_manager.state.currentSlideIndex = 0
-    state_manager.state.holdingScreen = True
-
-    await event_manager.broadcast()
+    if not selected:
+        raise HTTPException(
+            status_code=404,
+            detail="No future Mass package is available on GitHub.",
+        )
 
     return {
-
         "success": True,
-
         "package": selected["name"],
-
-        "massDate":
-            package.get("massDate"),
-
-        "massTime":
-            package.get("massTime"),
-
-        "archived":
-            [
-                item["name"]
-                for item in expired
-            ]
-
+        "massDate": package.get("massDate"),
+        "massTime": package.get("massTime"),
+        "archived": [item["name"] for item in expired],
+        "githubCommitted": committed,
+        "githubError": commit_error,
     }
