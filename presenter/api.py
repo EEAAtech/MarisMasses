@@ -898,7 +898,7 @@ async def _download_package():
 
             # Uncomment when published to the main server, to MOVE the
             # hymn instead of copying it:
-            # tree_entries.append(_blob_entry(hymn_file["path"], None))
+            tree_entries.append(_blob_entry(hymn_file["path"], None))
 
         # ---- 5e. Install sequence.json -------------------------------
         (PACKAGE_DIR / "sequence.json").write_text(
