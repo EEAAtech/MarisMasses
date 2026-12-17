@@ -1,0 +1,61 @@
+{
+    "massDate": "2026-12-18",
+    "massTime": "18:30",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "c.29_i_will_sing_of_the_mercies.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "kyrie_eleison_christe_eleison.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "PTL",
+            "file": "066._alleluia,_alleluia,_alleluia!.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.18_take_my_life.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "holy_holy_holy_lord_god_of_host.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "proclamation_2_when_we_eat_this_bread.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "lamb_of_god_grant_us_your_peace.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.29_here_i_am,_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.31_like_a_sunflower.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.32_to_follow_the_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "t.20_mary_said_yes.md"
+        }
+    ]
+}
