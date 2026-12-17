@@ -25,6 +25,11 @@
         {
             "type": "hymn",
             "folder": "OtherHymns",
+            "file": "holy_old.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
             "file": "proclamation_2_when_we_eat_this_bread.md"
         },
         {
