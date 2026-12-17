@@ -14,6 +14,11 @@
         },
         {
             "type": "hymn",
+            "folder": "PTL",
+            "file": "066._alleluia,_alleluia,_alleluia!.md"
+        },
+        {
+            "type": "hymn",
             "folder": "WJL",
             "file": "n.18_take_my_life.md"
         },
