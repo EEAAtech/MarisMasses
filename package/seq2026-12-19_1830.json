@@ -39,6 +39,36 @@
         },
         {
             "type": "hymn",
+            "folder": "PTL",
+            "file": "302._i'm_rejoicing_night_and_day.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "PTL",
+            "file": "010._jesus,_my_lord,_my_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.29_here_i_am,_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.31_like_a_sunflower.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.32_to_follow_the_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "m.05_sing,_my_tongue.md"
+        },
+        {
+            "type": "hymn",
             "folder": "WJL",
             "file": "t.20_mary_said_yes.md"
         }
