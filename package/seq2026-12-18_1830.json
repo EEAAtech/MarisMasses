@@ -13,6 +13,11 @@
             "file": "kyrie_eleison_christe_eleison.md"
         },
         {
+            "type": "response",
+            "title": "Ps",
+            "text": "I will sing for ever of your love, O Lord."
+        },
+        {
             "type": "hymn",
             "folder": "PTL",
             "file": "066._alleluia,_alleluia,_alleluia!.md"
@@ -25,7 +30,7 @@
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "holy_holy_holy_lord_god_of_host.md"
+            "file": "holy_old.md"
         },
         {
             "type": "hymn",
@@ -36,6 +41,16 @@
             "type": "hymn",
             "folder": "OtherHymns",
             "file": "lamb_of_god_grant_us_your_peace.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "PTL",
+            "file": "302._i'm_rejoicing_night_and_day.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "PTL",
+            "file": "010._jesus,_my_lord,_my_god.md"
         },
         {
             "type": "hymn",
@@ -51,6 +66,11 @@
             "type": "hymn",
             "folder": "WJL",
             "file": "n.32_to_follow_the_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "m.05_sing,_my_tongue.md"
         },
         {
             "type": "hymn",
