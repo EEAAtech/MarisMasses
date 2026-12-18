@@ -13,6 +13,11 @@
             "file": "kyrie_eleison_christe_eleison.md"
         },
         {
+            "type": "response",
+            "title": "Ps",
+            "text": "I will sing for ever of your love, O Lord."
+        },
+        {
             "type": "hymn",
             "folder": "PTL",
             "file": "066._alleluia,_alleluia,_alleluia!.md"
