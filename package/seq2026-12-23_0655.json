@@ -1,0 +1,36 @@
+{
+    "massDate": "2026-12-23",
+    "massTime": "06:55",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "g-07_ho_polle_to_ieta.md"
+        },
+        {
+            "type": "response",
+            "title": "Psalm",
+            "text": "Tumcheo toklio uklun dhorat kiteak tumchi soddvonn lagim pavlea."
+        },
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "c-21_kitem_ghaltai_tea_unddeant.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "d-29_mhojea_nanvan_ektthai_zal’leam.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "t-01_aileanv,_maiê,_magunk_mozôt.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "t-12_bhov_mogall_mai.md"
+        }
+    ]
+}
