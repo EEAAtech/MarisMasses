@@ -1,0 +1,61 @@
+{
+    "massDate": "2026-12-24",
+    "massTime": "23:00",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "behold_what_manner_of_love.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "kyrie_latin.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "christmas_gloria.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "PTL",
+            "file": "066._alleluia,_alleluia,_alleluia!.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "GJL",
+            "file": "c-30_rupem_bhangar_maginai.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "povitr_christmas_26.md"
+        },
+        {
+            "type": "response",
+            "title": "Doxology",
+            "text": "Amen"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "lamb_of_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "christmas_isn_t_christmas_till.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "be_still_for_the_presence_of_the_lord.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "o_mary_rock.md"
+        }
+    ]
+}
