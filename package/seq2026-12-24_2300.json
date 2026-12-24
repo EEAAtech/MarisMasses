@@ -18,6 +18,11 @@
             "file": "christmas_gloria.md"
         },
         {
+            "type": "response",
+            "title": "Ps",
+            "text": "Unto us is born this day a Saviour, who is Christ the Lord"
+        },
+        {
             "type": "hymn",
             "folder": "PTL",
             "file": "066._alleluia,_alleluia,_alleluia!.md"
