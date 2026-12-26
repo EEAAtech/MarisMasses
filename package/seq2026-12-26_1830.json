@@ -24,6 +24,16 @@
         },
         {
             "type": "hymn",
+            "folder": "PTL",
+            "file": "066._alleluia,_alleluia,_alleluia!.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "b.36_abba,_father,_let_us_be_yours.md"
+        },
+        {
+            "type": "hymn",
             "folder": "OtherHymns",
             "file": "holy_dans.md"
         },
