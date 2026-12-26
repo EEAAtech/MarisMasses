@@ -1,0 +1,56 @@
+{
+    "massDate": "2026-12-27",
+    "massTime": "18:30",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "a.132_children_of_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "kyrie_eleison.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "gloria_dan_shute.md"
+        },
+        {
+            "type": "response",
+            "title": "Responsorial psalm",
+            "text": "Blessed are all who fear the Lord, and walk in his ways."
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "b.36_abba,_father,_let_us_be_yours.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "holy_dans.md"
+        },
+        {
+            "type": "response",
+            "title": "Proclamation",
+            "text": "When we eat this bread and we drink this cup \nWe proclaim your death Lord\nUntil You come again."
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "lamb_of_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "m.40_god's_love_is_so_wonderful.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "god_is_love.md"
+        }
+    ]
+}
