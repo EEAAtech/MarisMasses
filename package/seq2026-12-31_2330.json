@@ -18,11 +18,6 @@
             "file": "christmas_gloria.md"
         },
         {
-            "type": "response",
-            "title": "Ps",
-            "text": "Unto us is born this day a Saviour, who is Christ the Lord"
-        },
-        {
             "type": "hymn",
             "folder": "PTL",
             "file": "066._alleluia,_alleluia,_alleluia!.md"
@@ -50,12 +45,12 @@
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "christmas_isn_t_christmas_till.md"
+            "file": "be_still_for_the_presence_of_the_lord.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "be_still_for_the_presence_of_the_lord.md"
+            "file": "great_day_in_bethlehem.md"
         },
         {
             "type": "hymn",
