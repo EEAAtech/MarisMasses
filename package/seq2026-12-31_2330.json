@@ -4,73 +4,23 @@
     "items": [
         {
             "type": "hymn",
-            "folder": "WJL",
-            "file": "a.132_children_of_god.md"
+            "folder": "OtherHymns",
+            "file": "behold_what_manner_of_love.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "kyrie_eleison.md"
+            "file": "kyrie_latin.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "gloria_dan_shute.md"
+            "file": "christmas_gloria.md"
         },
         {
             "type": "response",
-            "title": "Responsorial psalm",
-            "text": "Blessed are all who fear the Lord, and walk in his ways."
-        },
-        {
-            "type": "hymn",
-            "folder": "WJL",
-            "file": "b.36_abba,_father,_let_us_be_yours.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "OtherHymns",
-            "file": "holy_dans.md"
-        },
-        {
-            "type": "response",
-            "title": "Proclamation",
-            "text": "When we eat this bread and we drink this cup \nWe proclaim your death Lord\nUntil You come again."
-        },
-        {
-            "type": "hymn",
-            "folder": "OtherHymns",
-            "file": "lamb_of_god.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "WJL",
-            "file": "m.40_god's_love_is_so_wonderful.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "OtherHymns",
-            "file": "god_is_love.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "WJL",
-            "file": "a.132_children_of_god.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "OtherHymns",
-            "file": "kyrie_eleison.md"
-        },
-        {
-            "type": "hymn",
-            "folder": "OtherHymns",
-            "file": "gloria_dan_shute.md"
-        },
-        {
-            "type": "response",
-            "title": "Responsorial psalm",
-            "text": "Blessed are all who fear the Lord, and walk in his ways."
+            "title": "Ps",
+            "text": "Unto us is born this day a Saviour, who is Christ the Lord"
         },
         {
             "type": "hymn",
@@ -79,18 +29,18 @@
         },
         {
             "type": "hymn",
-            "folder": "WJL",
-            "file": "b.36_abba,_father,_let_us_be_yours.md"
+            "folder": "GJL",
+            "file": "c-30_rupem_bhangar_maginai.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "holy_dans.md"
+            "file": "povitr_christmas_26.md"
         },
         {
             "type": "response",
-            "title": "Proclamation",
-            "text": "When we eat this bread and we drink this cup \nWe proclaim your death Lord\nUntil You come again."
+            "title": "Doxology",
+            "text": "Amen"
         },
         {
             "type": "hymn",
@@ -99,18 +49,18 @@
         },
         {
             "type": "hymn",
-            "folder": "WJL",
-            "file": "m.40_god's_love_is_so_wonderful.md"
+            "folder": "OtherHymns",
+            "file": "christmas_isn_t_christmas_till.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "god_is_love.md"
+            "file": "be_still_for_the_presence_of_the_lord.md"
         },
         {
             "type": "hymn",
             "folder": "OtherHymns",
-            "file": "great_day_in_bethlehem.md"
+            "file": "o_mary_rock.md"
         }
     ]
 }
