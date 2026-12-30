@@ -5,6 +5,11 @@
         {
             "type": "hymn",
             "folder": "OtherHymns",
+            "file": "pahadon_ki_taraf_nazar_uthaonga.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
             "file": "behold_what_manner_of_love.md"
         },
         {
@@ -16,6 +21,11 @@
             "type": "hymn",
             "folder": "OtherHymns",
             "file": "christmas_gloria.md"
+        },
+        {
+            "type": "response",
+            "title": "Ps",
+            "text": "Kurpa kor, Deva, Tuzo axirvad amcher poddum-di"
         },
         {
             "type": "hymn",
