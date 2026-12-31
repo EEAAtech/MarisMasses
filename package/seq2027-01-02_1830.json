@@ -1,0 +1,61 @@
+{
+    "massDate": "2027-01-02",
+    "massTime": "18:30",
+    "items": [
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "e.26_let_heaven_rejoice.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "kyrie_lord_god_have_mercy_on_us.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "gloria_glory_to_god_in_the_highest.md"
+        },
+        {
+            "type": "response",
+            "title": "Responsorial psalm",
+            "text": "All nations on earth shall fall prostrate before you, O Lord."
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "alleluia_praise_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "n.24_i_give_my_hands.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "holy_from_juhu_church.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "proclamation_3_we_proclaim_your_death.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "lamb_of_god.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "WJL",
+            "file": "d.090_bread_that_was_sown.md"
+        },
+        {
+            "type": "hymn",
+            "folder": "OtherHymns",
+            "file": "go_tell_it_on_the_mountain.md"
+        }
+    ]
+}
