@@ -33,6 +33,11 @@
             "file": "066._alleluia,_alleluia,_alleluia!.md"
         },
         {
+            "type": "response",
+            "title": "POF",
+            "text": "Lord, hear our prayer"
+        },
+        {
             "type": "hymn",
             "folder": "GJL",
             "file": "c-30_rupem_bhangar_maginai.md"
